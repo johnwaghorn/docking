@@ -1,11 +1,13 @@
 use std::process::Command;
 
+const DEFAULTS: &str = "defaults";
 const DOMAIN: &str = "com.apple.dock";
 
 #[derive(Debug)]
 pub enum CommandError {
     NotStarted(String),
     Failed { code: Option<i32>, stderr: String },
+    InvalidValue(String),
 }
 
 fn execute_command(program: &str, args: &[&str]) -> Result<String, CommandError> {
@@ -25,7 +27,7 @@ fn execute_command(program: &str, args: &[&str]) -> Result<String, CommandError>
 }
 
 pub fn read_bool(key: &str) -> Result<Option<bool>, CommandError> {
-    match execute_command("defaults", &["read", DOMAIN, key]) {
+    match execute_command(DEFAULTS, &["read", DOMAIN, key]) {
         Ok(text) => Ok(Some(text == "1")),
         Err(CommandError::Failed { code: Some(1), .. }) => Ok(None),
         Err(e) => Err(e),
@@ -34,8 +36,33 @@ pub fn read_bool(key: &str) -> Result<Option<bool>, CommandError> {
 
 pub fn write_bool(key: &str, value: bool) -> Result<(), CommandError> {
     let flag = if value { "true" } else { "false" };
-    execute_command("defaults", &["write", DOMAIN, key, "-bool", flag])?;
+    execute_command(DEFAULTS, &["write", DOMAIN, key, "-bool", flag])?;
     Ok(())
+}
+
+pub fn read_float(key: &str) -> Result<Option<f32>, CommandError> {
+    match execute_command(DEFAULTS, &["read", DOMAIN, key]) {
+        Ok(text) => text
+            .parse::<f32>()
+            .map(Some)
+            .map_err(|_| CommandError::InvalidValue(text)),
+        Err(CommandError::Failed { code: Some(1), .. }) => Ok(None),
+        Err(e) => Err(e),
+    }
+}
+
+pub fn write_optional_float(key: &str, value: Option<f32>) -> Result<(), CommandError> {
+    match value {
+        Some(seconds) => {
+            let text = seconds.to_string();
+            execute_command(DEFAULTS, &["write", DOMAIN, key, "-float", &text])?;
+            Ok(())
+        }
+        None => match execute_command(DEFAULTS, &["delete", DOMAIN, key]) {
+            Ok(_) | Err(CommandError::Failed { code: Some(1), .. }) => Ok(()),
+            Err(e) => Err(e),
+        },
+    }
 }
 
 pub fn restart_dock() -> Result<(), CommandError> {
