@@ -1,3 +1,5 @@
+mod card;
+mod row;
 mod segmented;
 mod settings_view;
 mod theme;
