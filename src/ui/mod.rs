@@ -1,4 +1,5 @@
 mod card;
+mod controls;
 mod row;
 mod segmented;
 mod settings_view;

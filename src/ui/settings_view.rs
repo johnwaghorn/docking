@@ -1,6 +1,6 @@
 use super::card::card;
+use super::controls;
 use super::row::row;
-use super::segmented::{segment, track};
 use super::theme;
 use crate::dock::auto_hide::{self, AutoHideSettings};
 use gpui::{Context, Window, div, prelude::*, px, rgb};
@@ -11,35 +11,57 @@ pub struct SettingsView {
 
 impl SettingsView {
     pub fn new() -> Self {
-        let enabled = auto_hide::is_enabled().unwrap_or_else(|e| {
+        let auto_hide_enabled = auto_hide::is_enabled().unwrap_or_else(|e| {
             eprintln!("Couldn't read Dock auto-hide setting: {e:?}");
             false
         });
-        let speed = auto_hide::speed().unwrap_or_else(|e| {
+        let auto_hide_speed = auto_hide::speed().unwrap_or_else(|e| {
             eprintln!("Couldn't read Dock auto-hide speed: {e:?}");
             None
         });
-        let delay = auto_hide::delay().unwrap_or_else(|e| {
+        let auto_hide_delay = auto_hide::delay().unwrap_or_else(|e| {
             eprintln!("Couldn't read Dock auto-hide delay: {e:?}");
             None
         });
 
         Self {
             auto_hide: AutoHideSettings {
-                enabled,
-                speed,
-                delay,
+                enabled: auto_hide_enabled,
+                speed: auto_hide_speed,
+                delay: auto_hide_delay,
             },
         }
     }
 
-    pub fn choose_auto_hide(&mut self, enabled: bool, cx: &mut Context<Self>) {
+    pub fn set_auto_hide_enabled(&mut self, enabled: bool, cx: &mut Context<Self>) {
         if self.auto_hide.enabled == enabled {
             return;
         }
         match auto_hide::set_enabled(enabled) {
             Ok(()) => self.auto_hide.enabled = enabled,
-            Err(e) => eprintln!("Failed to change the Dock: {e:?}"),
+            Err(e) => eprintln!("Failed to change Dock auto-hide setting: {e:?}"),
+        }
+        cx.notify();
+    }
+
+    pub fn set_auto_hide_speed(&mut self, speed: Option<f32>, cx: &mut Context<Self>) {
+        if self.auto_hide.speed == speed {
+            return;
+        }
+        match auto_hide::set_speed(speed) {
+            Ok(()) => self.auto_hide.speed = speed,
+            Err(e) => eprintln!("Failed to change Dock auto-hide speed: {e:?}"),
+        }
+        cx.notify();
+    }
+
+    pub fn set_auto_hide_delay(&mut self, delay: Option<f32>, cx: &mut Context<Self>) {
+        if self.auto_hide.delay == delay {
+            return;
+        }
+        match auto_hide::set_delay(delay) {
+            Ok(()) => self.auto_hide.delay = delay,
+            Err(e) => eprintln!("Failed to change Dock auto-hide delay: {e:?}"),
         }
         cx.notify();
     }
@@ -47,27 +69,31 @@ impl SettingsView {
 
 impl Render for SettingsView {
     fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let control = track()
-            .child(
-                segment("show", "Show", !self.auto_hide.enabled)
-                    .on_click(cx.listener(|this, _, _, cx| this.choose_auto_hide(false, cx))),
-            )
-            .child(
-                segment("autohide", "Auto-hide", self.auto_hide.enabled)
-                    .on_click(cx.listener(|this, _, _, cx| this.choose_auto_hide(true, cx))),
-            );
-        let card = card().child(row(
-            "Dock",
-            "Keep it on screen or hide it until needed.",
-            control,
-        ));
         div()
             .size_full()
             .flex()
             .flex_col()
+            .gap(px(12.))
             .p(px(20.))
             .bg(rgb(theme::WINDOW))
             .text_color(rgb(theme::TEXT))
-            .child(card)
+            .child(card().child(row(
+                "Dock",
+                "Keep it on screen or hide it until needed.",
+                controls::auto_hide::enabled(self.auto_hide.enabled, cx),
+            )))
+            .child(
+                card()
+                    .child(row(
+                        "Speed",
+                        "How quickly it slides in and out.",
+                        controls::auto_hide::speed(self.auto_hide.speed, cx),
+                    ))
+                    .child(row(
+                        "Delay",
+                        "How long it waits before appearing.",
+                        controls::auto_hide::delay(self.auto_hide.delay, cx),
+                    )),
+            )
     }
 }
