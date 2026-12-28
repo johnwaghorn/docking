@@ -1,6 +1,12 @@
-# Docking
+<p align="center">
+  <img src="docs/images/docking.svg" alt="" width="120">
+</p>
 
-A macOS app for changing Dock settings. Built with [gpui](https://www.gpui.rs).
+<h1 align="center">Docking</h1>
+
+<p align="center">A macOS app for changing Dock settings.</p>
+
+Built with [gpui](https://www.gpui.rs).
 
 ## Installation
 

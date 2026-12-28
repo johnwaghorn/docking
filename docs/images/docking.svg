@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="64" height="64" shape-rendering="crispEdges" role="img" aria-label="Docking logo" style="display: block; flex: none"><style>@keyframes dock{0%,8%{transform:translateY(12px);animation-timing-function:steps(6,end)}20%{transform:translateY(-1px);animation-timing-function:step-end}23%,86%{transform:translateY(0);animation-timing-function:steps(6,end)}97%,100%{transform:translateY(12px)}}
+@keyframes hop1{0%,30%{transform:translateY(0);animation-timing-function:steps(5,end)}36%{transform:translateY(-5px);animation-timing-function:steps(5,end)}42%,100%{transform:translateY(0)}}
+@keyframes hop2{0%,36%{transform:translateY(0);animation-timing-function:steps(8,end)}44%{transform:translateY(-8px);animation-timing-function:steps(8,end)}52%,100%{transform:translateY(0)}}
+@keyframes hop3{0%,46%{transform:translateY(0);animation-timing-function:steps(5,end)}52%{transform:translateY(-5px);animation-timing-function:steps(5,end)}58%,100%{transform:translateY(0)}}
+.dk-dock{animation:dock 4.8s infinite}.dk-1{animation:hop1 4.8s infinite}.dk-2{animation:hop2 4.8s infinite}.dk-3{animation:hop3 4.8s infinite}
+@media (prefers-reduced-motion:reduce){.dk-dock,.dk-1,.dk-2,.dk-3{animation:none}}</style>
+<defs><linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#38bdf8"/><stop offset="38%" stop-color="#0284c7"/><stop offset="66%" stop-color="#075985"/><stop offset="100%" stop-color="#082f49"/></linearGradient><clipPath id="c"><path d="M7 4h18v1h2v2h1v18h-1v2h-2v1H7v-1H5v-2H4V7h1V5h2z"/></clipPath></defs>
+<path fill="#0b1b2a" d="M6 2h20v1h2v1h1v2h1v20h-1v2h-1v1h-2v1H6v-1H4v-1H3v-2H2V6h1V4h1V3h2z"/>
+<g clip-path="url(#c)">
+<path fill="url(#g)" d="M7 4h18v1h2v2h1v18h-1v2h-2v1H7v-1H5v-2H4V7h1V5h2z"/>
+<path fill="#7dd3fc" opacity=".72" d="M4 4h12l-5 8H4z"/>
+<path fill="#22d3ee" opacity=".5" d="M19 4h7l2 4-6 4-4-4z"/>
+<path fill="#0c4a6e" opacity=".8" d="M20 15l8-3v16h-6z"/>
+<path fill="#082f49" opacity=".55" d="M4 18l7 3-2 7H4z"/>
+<g class="dk-dock"><path fill="#0b1b2a" d="M7 20h18v1h1v4h-1v1H7v-1H6v-4h1z"/>
+<g class="dk-1"><path fill="#ea580c" d="M8 21h4v4h-4z"/><path fill="#fb923c" d="M8 21h2v1h-1v1h-1z"/><path fill="#9a3412" d="M8 24h4v1h-4z"/></g>
+<g class="dk-2"><path fill="#e0f2fe" d="M14 21h4v4h-4z"/><path fill="#ffffff" d="M14 21h2v1h-1v1h-1z"/><path fill="#7dd3fc" d="M14 24h4v1h-4z"/></g>
+<g class="dk-3"><path fill="#f59e0b" d="M20 21h4v4h-4z"/><path fill="#fcd34d" d="M20 21h2v1h-1v1h-1z"/><path fill="#b45309" d="M20 24h4v1h-4z"/></g>
+</g></g></svg>
