@@ -1,12 +1,10 @@
-use gpui::{
-    App, Application, Bounds, TitlebarOptions, WindowBounds, WindowOptions, prelude::*, px, size,
-};
+use gpui::{App, Bounds, TitlebarOptions, WindowBounds, WindowOptions, prelude::*, px, size};
 mod dock;
 mod ui;
 
 fn main() {
-    Application::new().run(|cx: &mut App| {
-        cx.on_window_closed(|cx| {
+    gpui_platform::application().run(|cx: &mut App| {
+        cx.on_window_closed(|cx, _window_id| {
             if cx.windows().is_empty() {
                 cx.quit();
             }
@@ -22,10 +20,13 @@ fn main() {
             is_resizable: false,
             ..Default::default()
         };
-        if let Err(e) = cx.open_window(options, |_window, cx| cx.new(|_cx| ui::SettingsView::new()))
-        {
-            eprintln!("Couldn't open the window: {e:?}");
-        }
+        let window = cx.open_window(options, |_window, cx| cx.new(|_cx| ui::SettingsView::new()));
+        cx.spawn(async move |_cx| {
+            if let Err(e) = window.await {
+                eprintln!("Couldn't open the window: {e:?}");
+            }
+        })
+        .detach();
         cx.activate(true);
     });
 }
