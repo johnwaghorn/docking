@@ -14,15 +14,15 @@ pub struct SettingsView {
 impl SettingsView {
     pub fn new() -> Self {
         let auto_hide_enabled = auto_hide::is_enabled().unwrap_or_else(|e| {
-            eprintln!("Couldn't read Dock auto-hide setting: {e:?}");
+            eprintln!("Couldn't read Dock auto-hide setting: {e}");
             false
         });
         let auto_hide_speed = auto_hide::speed().unwrap_or_else(|e| {
-            eprintln!("Couldn't read Dock auto-hide speed: {e:?}");
+            eprintln!("Couldn't read Dock auto-hide speed: {e}");
             None
         });
         let auto_hide_delay = auto_hide::delay().unwrap_or_else(|e| {
-            eprintln!("Couldn't read Dock auto-hide delay: {e:?}");
+            eprintln!("Couldn't read Dock auto-hide delay: {e}");
             None
         });
 
@@ -41,7 +41,7 @@ impl SettingsView {
         }
         match auto_hide::set_enabled(enabled) {
             Ok(()) => self.auto_hide.enabled = enabled,
-            Err(e) => eprintln!("Failed to change Dock auto-hide setting: {e:?}"),
+            Err(e) => eprintln!("Failed to change Dock auto-hide setting: {e}"),
         }
         cx.notify();
     }
@@ -52,7 +52,7 @@ impl SettingsView {
         }
         match auto_hide::set_speed(speed) {
             Ok(()) => self.auto_hide.speed = speed,
-            Err(e) => eprintln!("Failed to change Dock auto-hide speed: {e:?}"),
+            Err(e) => eprintln!("Failed to change Dock auto-hide speed: {e}"),
         }
         cx.notify();
     }
@@ -63,7 +63,7 @@ impl SettingsView {
         }
         match auto_hide::set_delay(delay) {
             Ok(()) => self.auto_hide.delay = delay,
-            Err(e) => eprintln!("Failed to change Dock auto-hide delay: {e:?}"),
+            Err(e) => eprintln!("Failed to change Dock auto-hide delay: {e}"),
         }
         cx.notify();
     }

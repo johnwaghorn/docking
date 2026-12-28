@@ -1,3 +1,4 @@
+use std::fmt;
 use std::process::Command;
 
 const DEFAULTS: &str = "defaults";
@@ -9,6 +10,24 @@ pub enum CommandError {
     Failed { code: Option<i32>, stderr: String },
     InvalidValue(String),
 }
+
+impl fmt::Display for CommandError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::NotStarted(reason) => write!(f, "{reason}"),
+            Self::Failed {
+                code: Some(code),
+                stderr,
+            } => write!(f, "command exited with code {code}: {stderr}"),
+            Self::Failed { code: None, stderr } => {
+                write!(f, "command was stopped by a signal: {stderr}")
+            }
+            Self::InvalidValue(value) => write!(f, "unexpected value '{value}'"),
+        }
+    }
+}
+
+impl std::error::Error for CommandError {}
 
 fn execute_command(program: &str, args: &[&str]) -> Result<String, CommandError> {
     let output = Command::new(program).args(args).output().map_err(|e| {
