@@ -8,3 +8,5 @@ pub const TEXT_SECONDARY: u32 = 0x00a3_a9b5;
 pub const TEXT_SELECTED: u32 = 0x00ff_ffff;
 pub const LINK: u32 = 0x007d_d3fc;
 pub const LINK_HOVER: u32 = 0x00ba_e6fd;
+pub const ERROR: u32 = 0x00fc_a5a5;
+pub const WARNING: u32 = 0x00fc_d34d;

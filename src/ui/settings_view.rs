@@ -1,17 +1,20 @@
+use super::banner::{Problem, banner};
 use super::card::card;
 use super::controls;
 use super::divider::divider;
 use super::footer::footer;
 use super::row::row;
 use super::theme;
+use super::window_size::window_size;
 use crate::dock::{
-    self,
+    self, CommandError,
     auto_hide::{self, AutoHideSettings},
 };
 use gpui::{Context, Window, div, prelude::*, px, rgb};
 
 pub struct SettingsView {
     auto_hide: AutoHideSettings,
+    problem: Option<Problem>,
 }
 
 impl SettingsView {
@@ -35,55 +38,79 @@ impl SettingsView {
                 speed: auto_hide_speed,
                 delay: auto_hide_delay,
             },
+            problem: None,
         }
     }
 
-    pub fn set_auto_hide_enabled(&mut self, enabled: bool, cx: &mut Context<Self>) {
+    pub fn set_auto_hide_enabled(
+        &mut self,
+        enabled: bool,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
         if self.auto_hide.enabled == enabled {
             return;
         }
-        match auto_hide::set_enabled(enabled) {
-            Ok(()) => {
-                self.auto_hide.enabled = enabled;
-                restart_dock();
-            }
-            Err(e) => eprintln!("Failed to change Dock auto-hide setting: {e}"),
+        let saved = auto_hide::set_enabled(enabled);
+        if saved.is_ok() {
+            self.auto_hide.enabled = enabled;
         }
-        cx.notify();
+        self.finish(saved, window, cx);
     }
 
-    pub fn set_auto_hide_speed(&mut self, speed: Option<f32>, cx: &mut Context<Self>) {
+    pub fn set_auto_hide_speed(
+        &mut self,
+        speed: Option<f32>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
         if !self.auto_hide.enabled || self.auto_hide.speed == speed {
             return;
         }
-        match auto_hide::set_speed(speed) {
-            Ok(()) => {
-                self.auto_hide.speed = speed;
-                restart_dock();
-            }
-            Err(e) => eprintln!("Failed to change Dock auto-hide speed: {e}"),
+        let saved = auto_hide::set_speed(speed);
+        if saved.is_ok() {
+            self.auto_hide.speed = speed;
         }
-        cx.notify();
+        self.finish(saved, window, cx);
     }
 
-    pub fn set_auto_hide_delay(&mut self, delay: Option<f32>, cx: &mut Context<Self>) {
+    pub fn set_auto_hide_delay(
+        &mut self,
+        delay: Option<f32>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
         if !self.auto_hide.enabled || self.auto_hide.delay == delay {
             return;
         }
-        match auto_hide::set_delay(delay) {
-            Ok(()) => {
-                self.auto_hide.delay = delay;
-                restart_dock();
-            }
-            Err(e) => eprintln!("Failed to change Dock auto-hide delay: {e}"),
+        let saved = auto_hide::set_delay(delay);
+        if saved.is_ok() {
+            self.auto_hide.delay = delay;
+        }
+        self.finish(saved, window, cx);
+    }
+
+    fn finish(
+        &mut self,
+        saved: Result<(), CommandError>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let problem = if let Err(e) = saved {
+            eprintln!("Couldn't save the setting: {e}");
+            Some(Problem::NotSaved)
+        } else if let Err(e) = dock::restart_dock() {
+            eprintln!("Saved the setting, but couldn't restart the Dock: {e}");
+            Some(Problem::NotRestarted)
+        } else {
+            None
+        };
+
+        if self.problem != problem {
+            self.problem = problem;
+            window.resize(window_size(problem));
         }
         cx.notify();
-    }
-}
-
-fn restart_dock() {
-    if let Err(e) = dock::restart_dock() {
-        eprintln!("Saved the setting, but couldn't restart the Dock: {e}");
     }
 }
 
@@ -97,6 +124,7 @@ impl Render for SettingsView {
             .p(px(20.))
             .bg(rgb(theme::WINDOW))
             .text_color(rgb(theme::TEXT))
+            .children(self.problem.map(banner))
             .child(card().child(row(
                 "Dock",
                 "Keep it on screen or hide it until needed.",

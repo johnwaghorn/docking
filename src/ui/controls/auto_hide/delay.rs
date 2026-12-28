@@ -8,11 +8,11 @@ const SHORT: Option<f32> = Some(0.0);
 pub fn delay(delay: Option<f32>, cx: &mut Context<SettingsView>) -> Div {
     track()
         .child(
-            segment("delay-default", "Default", delay.is_none())
-                .on_click(cx.listener(|this, _, _, cx| this.set_auto_hide_delay(None, cx))),
+            segment("delay-default", "Default", delay.is_none()).on_click(
+                cx.listener(|this, _, window, cx| this.set_auto_hide_delay(None, window, cx)),
+            ),
         )
-        .child(
-            segment("delay-short", "Short", delay == SHORT)
-                .on_click(cx.listener(|this, _, _, cx| this.set_auto_hide_delay(SHORT, cx))),
-        )
+        .child(segment("delay-short", "Short", delay == SHORT).on_click(
+            cx.listener(|this, _, window, cx| this.set_auto_hide_delay(SHORT, window, cx)),
+        ))
 }
