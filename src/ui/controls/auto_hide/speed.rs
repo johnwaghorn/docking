@@ -3,6 +3,8 @@ use gpui::{Context, Div, prelude::*};
 use crate::ui::SettingsView;
 use crate::ui::segmented::{segment, track};
 
+const FAST: Option<f32> = Some(0.15);
+
 pub fn speed(speed: Option<f32>, cx: &mut Context<SettingsView>) -> Div {
     track()
         .child(
@@ -10,7 +12,7 @@ pub fn speed(speed: Option<f32>, cx: &mut Context<SettingsView>) -> Div {
                 .on_click(cx.listener(|this, _, _, cx| this.set_auto_hide_speed(None, cx))),
         )
         .child(
-            segment("speed-fast", "Fast", speed.is_some())
-                .on_click(cx.listener(|this, _, _, cx| this.set_auto_hide_speed(Some(0.15), cx))),
+            segment("speed-fast", "Fast", speed == FAST)
+                .on_click(cx.listener(|this, _, _, cx| this.set_auto_hide_speed(FAST, cx))),
         )
 }
