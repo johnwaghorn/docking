@@ -9,6 +9,5 @@ pub fn is_enabled() -> Result<bool, CommandError> {
 }
 
 pub fn set_enabled(enabled: bool) -> Result<(), CommandError> {
-    commands::write_bool(KEY, enabled)?;
-    commands::restart_dock()
+    commands::write_bool(KEY, enabled)
 }

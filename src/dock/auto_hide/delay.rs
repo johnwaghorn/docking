@@ -7,6 +7,5 @@ pub fn delay() -> Result<Option<f32>, CommandError> {
 }
 
 pub fn set_delay(delay: Option<f32>) -> Result<(), CommandError> {
-    commands::write_optional_float(KEY, delay)?;
-    commands::restart_dock()
+    commands::write_optional_float(KEY, delay)
 }

@@ -4,7 +4,10 @@ use super::divider::divider;
 use super::footer::footer;
 use super::row::row;
 use super::theme;
-use crate::dock::auto_hide::{self, AutoHideSettings};
+use crate::dock::{
+    self,
+    auto_hide::{self, AutoHideSettings},
+};
 use gpui::{Context, Window, div, prelude::*, px, rgb};
 
 pub struct SettingsView {
@@ -40,7 +43,10 @@ impl SettingsView {
             return;
         }
         match auto_hide::set_enabled(enabled) {
-            Ok(()) => self.auto_hide.enabled = enabled,
+            Ok(()) => {
+                self.auto_hide.enabled = enabled;
+                restart_dock();
+            }
             Err(e) => eprintln!("Failed to change Dock auto-hide setting: {e}"),
         }
         cx.notify();
@@ -51,7 +57,10 @@ impl SettingsView {
             return;
         }
         match auto_hide::set_speed(speed) {
-            Ok(()) => self.auto_hide.speed = speed,
+            Ok(()) => {
+                self.auto_hide.speed = speed;
+                restart_dock();
+            }
             Err(e) => eprintln!("Failed to change Dock auto-hide speed: {e}"),
         }
         cx.notify();
@@ -62,10 +71,19 @@ impl SettingsView {
             return;
         }
         match auto_hide::set_delay(delay) {
-            Ok(()) => self.auto_hide.delay = delay,
+            Ok(()) => {
+                self.auto_hide.delay = delay;
+                restart_dock();
+            }
             Err(e) => eprintln!("Failed to change Dock auto-hide delay: {e}"),
         }
         cx.notify();
+    }
+}
+
+fn restart_dock() {
+    if let Err(e) = dock::restart_dock() {
+        eprintln!("Saved the setting, but couldn't restart the Dock: {e}");
     }
 }
 
