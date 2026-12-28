@@ -1,5 +1,6 @@
 use super::card::card;
 use super::controls;
+use super::divider::divider;
 use super::row::row;
 use super::theme;
 use crate::dock::auto_hide::{self, AutoHideSettings};
@@ -45,7 +46,7 @@ impl SettingsView {
     }
 
     pub fn set_auto_hide_speed(&mut self, speed: Option<f32>, cx: &mut Context<Self>) {
-        if self.auto_hide.speed == speed {
+        if !self.auto_hide.enabled || self.auto_hide.speed == speed {
             return;
         }
         match auto_hide::set_speed(speed) {
@@ -56,7 +57,7 @@ impl SettingsView {
     }
 
     pub fn set_auto_hide_delay(&mut self, delay: Option<f32>, cx: &mut Context<Self>) {
-        if self.auto_hide.delay == delay {
+        if !self.auto_hide.enabled || self.auto_hide.delay == delay {
             return;
         }
         match auto_hide::set_delay(delay) {
@@ -84,11 +85,13 @@ impl Render for SettingsView {
             )))
             .child(
                 card()
+                    .when(!self.auto_hide.enabled, |el| el.opacity(0.45))
                     .child(row(
                         "Speed",
                         "How quickly it slides in and out.",
                         controls::auto_hide::speed(self.auto_hide.speed, cx),
                     ))
+                    .child(divider())
                     .child(row(
                         "Delay",
                         "How long it waits before appearing.",
