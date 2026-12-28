@@ -10,7 +10,7 @@ fn main() {
             }
         })
         .detach();
-        let bounds = Bounds::centered(None, size(px(420.), px(434.)), cx);
+        let bounds = Bounds::centered(None, size(px(420.), px(366.)), cx);
         let options = WindowOptions {
             window_bounds: Some(WindowBounds::Windowed(bounds)),
             titlebar: Some(TitlebarOptions {

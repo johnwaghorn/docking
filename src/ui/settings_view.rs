@@ -1,6 +1,7 @@
 use super::card::card;
 use super::controls;
 use super::divider::divider;
+use super::footer::footer;
 use super::row::row;
 use super::theme;
 use crate::dock::auto_hide::{self, AutoHideSettings};
@@ -98,5 +99,6 @@ impl Render for SettingsView {
                         controls::auto_hide::delay(self.auto_hide.delay, cx),
                     )),
             )
+            .child(footer())
     }
 }

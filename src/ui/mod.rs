@@ -1,6 +1,7 @@
 mod card;
 mod controls;
 mod divider;
+mod footer;
 mod row;
 mod segmented;
 mod settings_view;

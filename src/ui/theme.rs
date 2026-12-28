@@ -6,3 +6,5 @@ pub const SEGMENT_SELECTED: u32 = 0x0045_4b57;
 pub const TEXT: u32 = 0x00e6_e8ec;
 pub const TEXT_SECONDARY: u32 = 0x00a3_a9b5;
 pub const TEXT_SELECTED: u32 = 0x00ff_ffff;
+pub const LINK: u32 = 0x007d_d3fc;
+pub const LINK_HOVER: u32 = 0x00ba_e6fd;
