@@ -62,8 +62,14 @@ fn check_settings_are_readable() -> Result<(), CommandError> {
 }
 
 pub fn read_bool(key: &str) -> Result<Option<bool>, CommandError> {
-    let value = read_value(key)?;
-    Ok(value.map(|text| text == "1"))
+    match read_value(key)? {
+        Some(text) => match text.as_str() {
+            "1" => Ok(Some(true)),
+            "0" => Ok(Some(false)),
+            _ => Err(CommandError::InvalidValue(text)),
+        },
+        None => Ok(None),
+    }
 }
 
 pub fn write_bool(key: &str, value: bool) -> Result<(), CommandError> {
