@@ -48,9 +48,17 @@ fn execute_command(program: &str, args: &[&str]) -> Result<String, CommandError>
 fn read_value(key: &str) -> Result<Option<String>, CommandError> {
     match execute_command(DEFAULTS, &["read", DOMAIN, key]) {
         Ok(text) => Ok(Some(text)),
-        Err(CommandError::Failed { code: Some(1), .. }) => Ok(None),
+        Err(CommandError::Failed { code: Some(1), .. }) => {
+            check_settings_are_readable()?;
+            Ok(None)
+        }
         Err(e) => Err(e),
     }
+}
+
+fn check_settings_are_readable() -> Result<(), CommandError> {
+    execute_command(DEFAULTS, &["read", DOMAIN])?;
+    Ok(())
 }
 
 pub fn read_bool(key: &str) -> Result<Option<bool>, CommandError> {
