@@ -14,7 +14,8 @@ use gpui::{Context, Window, div, prelude::*, px, rgb};
 
 pub struct SettingsView {
     auto_hide: AutoHideSettings,
-    problem: Option<Problem>,
+    read_problem: Option<Problem>,
+    change_problem: Option<Problem>,
 }
 
 impl SettingsView {
@@ -28,16 +29,18 @@ impl SettingsView {
         .detach();
         let mut view = Self {
             auto_hide: AutoHideSettings::default(),
-            problem: None,
+            read_problem: None,
+            change_problem: None,
         };
         view.refresh(window);
         view
     }
 
     fn refresh(&mut self, window: &mut Window) {
-        let (auto_hide, problem) = read_settings(&self.auto_hide);
+        let (auto_hide, read_problem) = read_settings(&self.auto_hide);
         self.auto_hide = auto_hide;
-        self.show_problem(problem, window);
+        self.read_problem = read_problem;
+        self.fit_window(window);
     }
 
     pub fn set_auto_hide_enabled(
@@ -94,7 +97,7 @@ impl SettingsView {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        let problem = if let Err(e) = saved {
+        self.change_problem = if let Err(e) = saved {
             eprintln!("Couldn't save the setting: {e}");
             Some(Problem::NotSaved)
         } else if let Err(e) = dock::restart_dock() {
@@ -103,14 +106,18 @@ impl SettingsView {
         } else {
             None
         };
-        self.show_problem(problem, window);
+        self.fit_window(window);
         cx.notify();
     }
 
-    fn show_problem(&mut self, problem: Option<Problem>, window: &mut Window) {
-        if self.problem != problem {
-            self.problem = problem;
-            window.resize(window_size(problem));
+    fn problem(&self) -> Option<Problem> {
+        self.change_problem.or(self.read_problem)
+    }
+
+    fn fit_window(&self, window: &mut Window) {
+        let size = window_size(self.problem());
+        if window.viewport_size() != size {
+            window.resize(size);
         }
     }
 }
@@ -149,7 +156,7 @@ impl Render for SettingsView {
             .p(px(20.))
             .bg(rgb(theme::WINDOW))
             .text_color(rgb(theme::TEXT))
-            .children(self.problem.map(banner))
+            .children(self.problem().map(banner))
             .child(card().child(row(
                 "Dock",
                 "Keep it on screen or hide it until needed.",
