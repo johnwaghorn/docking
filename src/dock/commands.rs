@@ -45,12 +45,17 @@ fn execute_command(program: &str, args: &[&str]) -> Result<String, CommandError>
     }
 }
 
-pub fn read_bool(key: &str) -> Result<Option<bool>, CommandError> {
+fn read_value(key: &str) -> Result<Option<String>, CommandError> {
     match execute_command(DEFAULTS, &["read", DOMAIN, key]) {
-        Ok(text) => Ok(Some(text == "1")),
+        Ok(text) => Ok(Some(text)),
         Err(CommandError::Failed { code: Some(1), .. }) => Ok(None),
         Err(e) => Err(e),
     }
+}
+
+pub fn read_bool(key: &str) -> Result<Option<bool>, CommandError> {
+    let value = read_value(key)?;
+    Ok(value.map(|text| text == "1"))
 }
 
 pub fn write_bool(key: &str, value: bool) -> Result<(), CommandError> {
@@ -60,13 +65,12 @@ pub fn write_bool(key: &str, value: bool) -> Result<(), CommandError> {
 }
 
 pub fn read_float(key: &str) -> Result<Option<f32>, CommandError> {
-    match execute_command(DEFAULTS, &["read", DOMAIN, key]) {
-        Ok(text) => text
+    match read_value(key)? {
+        Some(text) => text
             .parse::<f32>()
             .map(Some)
             .map_err(|_| CommandError::InvalidValue(text)),
-        Err(CommandError::Failed { code: Some(1), .. }) => Ok(None),
-        Err(e) => Err(e),
+        None => Ok(None),
     }
 }
 
@@ -77,10 +81,11 @@ pub fn write_optional_float(key: &str, value: Option<f32>) -> Result<(), Command
             execute_command(DEFAULTS, &["write", DOMAIN, key, "-float", &text])?;
             Ok(())
         }
-        None => match execute_command(DEFAULTS, &["delete", DOMAIN, key]) {
-            Ok(_) | Err(CommandError::Failed { code: Some(1), .. }) => Ok(()),
-            Err(e) => Err(e),
-        },
+        None if read_value(key)?.is_some() => {
+            execute_command(DEFAULTS, &["delete", DOMAIN, key])?;
+            Ok(())
+        }
+        None => Ok(()),
     }
 }
 
