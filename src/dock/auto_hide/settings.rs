@@ -1,3 +1,4 @@
+#[derive(Default)]
 pub struct AutoHideSettings {
     pub enabled: bool,
     pub speed: Option<f32>,

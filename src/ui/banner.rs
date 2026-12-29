@@ -4,12 +4,14 @@ use super::theme;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Problem {
+    Unreadable,
     NotSaved,
     NotRestarted,
 }
 
 pub fn banner(problem: Problem) -> Div {
     let (message, color) = match problem {
+        Problem::Unreadable => ("Couldn't read some Dock settings.", theme::ERROR),
         Problem::NotSaved => ("Couldn't save that setting.", theme::ERROR),
         Problem::NotRestarted => ("Saved, but the Dock didn't restart.", theme::WARNING),
     };
