@@ -18,26 +18,17 @@ pub struct SettingsView {
 }
 
 impl SettingsView {
-    pub fn new() -> Self {
-        let auto_hide_enabled = auto_hide::is_enabled().unwrap_or_else(|e| {
-            eprintln!("Couldn't read Dock auto-hide setting: {e}");
-            false
-        });
-        let auto_hide_speed = auto_hide::speed().unwrap_or_else(|e| {
-            eprintln!("Couldn't read Dock auto-hide speed: {e}");
-            None
-        });
-        let auto_hide_delay = auto_hide::delay().unwrap_or_else(|e| {
-            eprintln!("Couldn't read Dock auto-hide delay: {e}");
-            None
-        });
+    pub fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
+        cx.observe_window_activation(window, |this, window, cx| {
+            if window.is_window_active() {
+                this.auto_hide = read_settings();
+                cx.notify();
+            }
+        })
+        .detach();
 
         Self {
-            auto_hide: AutoHideSettings {
-                enabled: auto_hide_enabled,
-                speed: auto_hide_speed,
-                delay: auto_hide_delay,
-            },
+            auto_hide: read_settings(),
             problem: None,
         }
     }
@@ -111,6 +102,27 @@ impl SettingsView {
             window.resize(window_size(problem));
         }
         cx.notify();
+    }
+}
+
+fn read_settings() -> AutoHideSettings {
+    let auto_hide_enabled = auto_hide::is_enabled().unwrap_or_else(|e| {
+        eprintln!("Couldn't read Dock auto-hide setting: {e}");
+        false
+    });
+    let auto_hide_speed = auto_hide::speed().unwrap_or_else(|e| {
+        eprintln!("Couldn't read Dock auto-hide speed: {e}");
+        None
+    });
+    let auto_hide_delay = auto_hide::delay().unwrap_or_else(|e| {
+        eprintln!("Couldn't read Dock auto-hide delay: {e}");
+        None
+    });
+
+    AutoHideSettings {
+        enabled: auto_hide_enabled,
+        speed: auto_hide_speed,
+        delay: auto_hide_delay,
     }
 }
 

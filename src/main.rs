@@ -20,7 +20,9 @@ fn main() {
             is_resizable: false,
             ..Default::default()
         };
-        let window = cx.open_window(options, |_window, cx| cx.new(|_cx| ui::SettingsView::new()));
+        let window = cx.open_window(options, |window, cx| {
+            cx.new(|cx| ui::SettingsView::new(window, cx))
+        });
         cx.spawn(async move |_cx| {
             if let Err(e) = window.await {
                 eprintln!("Couldn't open the window: {e:?}");
