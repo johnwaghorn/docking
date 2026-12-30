@@ -2,6 +2,7 @@ use crate::dock::CommandError;
 use std::cell::RefCell;
 
 pub struct SavedSettings {
+    pub position: &'static str,
     pub auto_hide: &'static str,
     pub speed: &'static str,
     pub delay: &'static str,
@@ -48,6 +49,7 @@ pub fn execute_command(program: &str, args: &[&str]) -> Result<String, CommandEr
 impl MockDock {
     fn run(&mut self, command: String) -> Result<String, CommandError> {
         match command.as_str() {
+            "defaults read com.apple.dock orientation" => Ok(self.saved.position.into()),
             "defaults read com.apple.dock autohide" => Ok(self.saved.auto_hide.into()),
             "defaults read com.apple.dock autohide-time-modifier" => Ok(self.saved.speed.into()),
             "defaults read com.apple.dock autohide-delay" => Ok(self.saved.delay.into()),

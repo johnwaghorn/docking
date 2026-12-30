@@ -7,12 +7,13 @@ use super::row::row;
 use super::theme;
 use super::window_size::window_size;
 use crate::dock::{
-    self, CommandError,
+    self, CommandError, Position,
     auto_hide::{self, AutoHideSettings},
 };
 use gpui::{Context, Window, div, prelude::*, px, rgb};
 
 pub struct SettingsView {
+    position: Position,
     auto_hide: AutoHideSettings,
     read_problem: Option<Problem>,
     change_problem: Option<Problem>,
@@ -28,6 +29,7 @@ impl SettingsView {
         })
         .detach();
         let mut view = Self {
+            position: Position::default(),
             auto_hide: AutoHideSettings::default(),
             read_problem: None,
             change_problem: None,
@@ -37,10 +39,33 @@ impl SettingsView {
     }
 
     fn refresh(&mut self, window: &mut Window) {
-        let (auto_hide, read_problem) = read_settings(&self.auto_hide);
+        let (auto_hide, read_problem) = read_auto_hide_settings(&self.auto_hide);
         self.auto_hide = auto_hide;
         self.read_problem = read_problem;
+        match dock::position() {
+            Ok(position) => self.position = position,
+            Err(e) => {
+                eprintln!("Couldn't read Dock position: {e}");
+                self.read_problem = Some(Problem::Unreadable);
+            }
+        }
         self.fit_window(window);
+    }
+
+    pub fn set_position(
+        &mut self,
+        position: Position,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        if self.position == position {
+            return;
+        }
+        let saved = dock::set_position(position);
+        if saved.is_ok() {
+            self.position = position;
+        }
+        self.finish(saved, window, cx);
     }
 
     pub fn set_auto_hide_enabled(
@@ -122,7 +147,7 @@ impl SettingsView {
     }
 }
 
-fn read_settings(previous: &AutoHideSettings) -> (AutoHideSettings, Option<Problem>) {
+fn read_auto_hide_settings(previous: &AutoHideSettings) -> (AutoHideSettings, Option<Problem>) {
     let auto_hide_enabled = auto_hide::is_enabled();
     let auto_hide_speed = auto_hide::speed();
     let auto_hide_delay = auto_hide::delay();
@@ -157,11 +182,20 @@ impl Render for SettingsView {
             .bg(rgb(theme::WINDOW))
             .text_color(rgb(theme::TEXT))
             .children(self.problem().map(banner))
-            .child(card().child(row(
-                "Dock",
-                "Keep it on screen or hide it until needed.",
-                controls::auto_hide::enabled(self.auto_hide.enabled, cx),
-            )))
+            .child(
+                card()
+                    .child(row(
+                        "Dock",
+                        "Keep it on screen or hide it until needed.",
+                        controls::auto_hide::enabled(self.auto_hide.enabled, cx),
+                    ))
+                    .child(divider())
+                    .child(row(
+                        "Position",
+                        "Which edge of the screen it sits on.",
+                        controls::position(self.position, cx),
+                    )),
+            )
             .child(
                 card()
                     .when(!self.auto_hide.enabled, |el| el.opacity(0.45))

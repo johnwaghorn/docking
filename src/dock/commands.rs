@@ -49,7 +49,7 @@ fn execute_command(program: &str, args: &[&str]) -> Result<String, CommandError>
     }
 }
 
-fn read_value(key: &str) -> Result<Option<String>, CommandError> {
+pub fn read_value(key: &str) -> Result<Option<String>, CommandError> {
     match execute_command(DEFAULTS, &["read", DOMAIN, key]) {
         Ok(text) => Ok(Some(text)),
         Err(CommandError::Failed { code: Some(1), .. }) => {
@@ -79,6 +79,11 @@ pub fn read_bool(key: &str) -> Result<Option<bool>, CommandError> {
 pub fn write_bool(key: &str, value: bool) -> Result<(), CommandError> {
     let flag = if value { "true" } else { "false" };
     execute_command(DEFAULTS, &["write", DOMAIN, key, "-bool", flag])?;
+    Ok(())
+}
+
+pub fn write_string(key: &str, value: &str) -> Result<(), CommandError> {
+    execute_command(DEFAULTS, &["write", DOMAIN, key, "-string", value])?;
     Ok(())
 }
 
