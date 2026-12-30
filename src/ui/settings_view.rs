@@ -65,7 +65,7 @@ impl SettingsView {
         if saved.is_ok() {
             self.position = position;
         }
-        self.finish(saved, window, cx);
+        self.restart_if_saved(saved, window, cx);
     }
 
     pub fn set_auto_hide_enabled(
@@ -81,7 +81,7 @@ impl SettingsView {
         if saved.is_ok() {
             self.auto_hide.enabled = enabled;
         }
-        self.finish(saved, window, cx);
+        self.restart_if_saved(saved, window, cx);
     }
 
     pub fn set_auto_hide_speed(
@@ -97,7 +97,7 @@ impl SettingsView {
         if saved.is_ok() {
             self.auto_hide.speed = speed;
         }
-        self.finish(saved, window, cx);
+        self.restart_if_saved(saved, window, cx);
     }
 
     pub fn set_auto_hide_delay(
@@ -113,10 +113,10 @@ impl SettingsView {
         if saved.is_ok() {
             self.auto_hide.delay = delay;
         }
-        self.finish(saved, window, cx);
+        self.restart_if_saved(saved, window, cx);
     }
 
-    fn finish(
+    fn restart_if_saved(
         &mut self,
         saved: Result<(), CommandError>,
         window: &mut Window,
@@ -185,7 +185,7 @@ impl Render for SettingsView {
             .child(
                 card()
                     .child(row(
-                        "Dock",
+                        "Visibility",
                         "Keep it on screen or hide it until needed.",
                         controls::auto_hide::enabled(self.auto_hide.enabled, cx),
                     ))

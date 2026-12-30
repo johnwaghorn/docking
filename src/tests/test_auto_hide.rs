@@ -70,8 +70,8 @@ fn clicking_again_after_a_failed_save_retries_it(cx: &mut TestAppContext) {
     let cx = open_settings(cx);
 
     // Act
-    click(cx, "autohide");
-    click(cx, "autohide");
+    click(cx, "auto-hide-on");
+    click(cx, "auto-hide-on");
 
     // Assert
     let expected = [TURN_ON_AUTO_HIDE, TURN_ON_AUTO_HIDE, RESTART_DOCK];
