@@ -1,5 +1,6 @@
 use gpui::{App, Bounds, TitlebarOptions, WindowBounds, WindowOptions, prelude::*};
 mod dock;
+mod menu;
 mod ui;
 
 #[cfg(test)]
@@ -13,6 +14,7 @@ fn main() {
             }
         })
         .detach();
+        menu::set_up(cx);
         let bounds = Bounds::centered(None, ui::window_size(None), cx);
         let options = WindowOptions {
             window_bounds: Some(WindowBounds::Windowed(bounds)),
