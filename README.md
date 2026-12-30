@@ -12,7 +12,7 @@ Built with [gpui](https://www.gpui.rs).
 
 Hide the Dock until you need it, and choose how quickly it appears.
 
-<img src="docs/images/screenshot.png" alt="The Docking window, with settings for auto-hide, speed and delay" width="420">
+<img src="docs/images/screenshot.png" alt="The Docking window, with settings for visibility, position, speed and delay" width="532">
 
 ## Installation
 
