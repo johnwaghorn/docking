@@ -5,6 +5,7 @@ use super::theme;
 pub fn segment(id: &'static str, label: &'static str, selected: bool) -> Stateful<Div> {
     div()
         .id(id)
+        .debug_selector(|| id.into())
         .flex_1()
         .h(px(36.))
         .rounded(px(7.))

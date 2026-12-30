@@ -2,6 +2,9 @@ use gpui::{App, Bounds, TitlebarOptions, WindowBounds, WindowOptions, prelude::*
 mod dock;
 mod ui;
 
+#[cfg(test)]
+mod tests;
+
 fn main() {
     gpui_platform::application().run(|cx: &mut App| {
         cx.on_window_closed(|cx, _window_id| {

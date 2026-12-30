@@ -22,3 +22,6 @@ str_to_string = "deny"
 implicit_clone = "deny"
 shadow_unrelated = "deny"
 missing_assert_message = "deny"
+
+[dev-dependencies]
+gpui = { version = "0.3.0", features = ["test-support"] }

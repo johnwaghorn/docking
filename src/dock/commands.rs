@@ -1,4 +1,7 @@
+#[cfg(test)]
+use crate::tests::mock_commands::execute_command;
 use std::fmt;
+#[cfg(not(test))]
 use std::process::Command;
 
 const DEFAULTS: &str = "defaults";
@@ -29,6 +32,7 @@ impl fmt::Display for CommandError {
 
 impl std::error::Error for CommandError {}
 
+#[cfg(not(test))]
 fn execute_command(program: &str, args: &[&str]) -> Result<String, CommandError> {
     let output = Command::new(program).args(args).output().map_err(|e| {
         CommandError::NotStarted(format!("Failed to execute '{program}' due to: {e}"))
