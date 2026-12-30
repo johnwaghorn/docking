@@ -8,6 +8,12 @@
 
 Built with [gpui](https://www.gpui.rs).
 
+## Screenshot
+
+Hide the Dock until you need it, and choose how quickly it appears.
+
+<img src="docs/images/screenshot.png" alt="The Docking window, with settings for auto-hide, speed and delay" width="420">
+
 ## Installation
 
 1. Download the latest `Docking-<version>-universal.zip` from [Releases](https://github.com/johnwaghorn/docking/releases/latest).
