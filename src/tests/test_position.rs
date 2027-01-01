@@ -1,23 +1,27 @@
-use super::mock_commands::{SavedSettings, changes_made, fail_once, start_with};
-use super::settings_window::{click, open_settings};
+use super::mock_dock::{SavedSettings, changes_made, fail_once, start_with};
+use super::settings_window::{click, leave_and_return, open_settings};
 use gpui::TestAppContext;
 
-const MOVE_LEFT: &str = "defaults write com.apple.dock orientation -string left";
-const MOVE_RIGHT: &str = "defaults write com.apple.dock orientation -string right";
-const MOVE_TO_BOTTOM: &str = "defaults write com.apple.dock orientation -string bottom";
-const RESTART_DOCK: &str = "killall Dock";
+const MOVE_LEFT: &str = "set orientation to left";
+const MOVE_RIGHT: &str = "set orientation to right";
+const MOVE_TO_BOTTOM: &str = "set orientation to bottom";
+const SAVE_FAST_SPEED: &str = "set autohide-time-modifier to 0.15";
+const RESTART_DOCK: &str = "restart the Dock";
+const LOAD_LATEST: &str = "load latest";
+const READ_POSITION: &str = "read orientation";
 
 const POSITION_LEFT: &str = "left";
 const POSITION_BOTTOM: &str = "bottom";
-const AUTO_HIDE_OFF: &str = "0";
-const SPEED_NOT_FAST: &str = "1";
-const DELAY_NOT_SHORT: &str = "5";
+const AUTO_HIDE_OFF: bool = false;
+const AUTO_HIDE_ON: bool = true;
+const SPEED_NOT_FAST: Option<f32> = Some(1.0);
+const DELAY_NOT_SHORT: Option<f32> = Some(5.0);
 
 #[gpui::test]
 fn clicking_right_moves_the_dock_right(cx: &mut TestAppContext) {
     // Arrange
     start_with(SavedSettings {
-        position: POSITION_BOTTOM,
+        position: POSITION_BOTTOM.to_owned(),
         auto_hide: AUTO_HIDE_OFF,
         speed: SPEED_NOT_FAST,
         delay: DELAY_NOT_SHORT,
@@ -37,7 +41,7 @@ fn clicking_right_moves_the_dock_right(cx: &mut TestAppContext) {
 fn clicking_bottom_moves_the_dock_back_from_the_left(cx: &mut TestAppContext) {
     // Arrange
     start_with(SavedSettings {
-        position: POSITION_LEFT,
+        position: POSITION_LEFT.to_owned(),
         auto_hide: AUTO_HIDE_OFF,
         speed: SPEED_NOT_FAST,
         delay: DELAY_NOT_SHORT,
@@ -60,7 +64,7 @@ fn clicking_bottom_moves_the_dock_back_from_the_left(cx: &mut TestAppContext) {
 fn clicking_left_twice_saves_and_restarts_once(cx: &mut TestAppContext) {
     // Arrange
     start_with(SavedSettings {
-        position: POSITION_BOTTOM,
+        position: POSITION_BOTTOM.to_owned(),
         auto_hide: AUTO_HIDE_OFF,
         speed: SPEED_NOT_FAST,
         delay: DELAY_NOT_SHORT,
@@ -81,7 +85,7 @@ fn clicking_left_twice_saves_and_restarts_once(cx: &mut TestAppContext) {
 fn clicking_left_again_after_a_failed_restart_only_restarts(cx: &mut TestAppContext) {
     // Arrange
     start_with(SavedSettings {
-        position: POSITION_BOTTOM,
+        position: POSITION_BOTTOM.to_owned(),
         auto_hide: AUTO_HIDE_OFF,
         speed: SPEED_NOT_FAST,
         delay: DELAY_NOT_SHORT,
@@ -107,7 +111,7 @@ fn clicking_left_again_after_a_failed_restart_only_restarts(cx: &mut TestAppCont
 fn clicking_the_current_position_after_a_failed_save_does_nothing(cx: &mut TestAppContext) {
     // Arrange
     start_with(SavedSettings {
-        position: POSITION_BOTTOM,
+        position: POSITION_BOTTOM.to_owned(),
         auto_hide: AUTO_HIDE_OFF,
         speed: SPEED_NOT_FAST,
         delay: DELAY_NOT_SHORT,
@@ -129,7 +133,7 @@ fn clicking_the_current_position_after_a_failed_save_does_nothing(cx: &mut TestA
 fn a_failed_save_does_not_stop_an_earlier_restart_being_retried(cx: &mut TestAppContext) {
     // Arrange
     start_with(SavedSettings {
-        position: POSITION_BOTTOM,
+        position: POSITION_BOTTOM.to_owned(),
         auto_hide: AUTO_HIDE_OFF,
         speed: SPEED_NOT_FAST,
         delay: DELAY_NOT_SHORT,
@@ -147,4 +151,90 @@ fn a_failed_save_does_not_stop_an_earlier_restart_being_retried(cx: &mut TestApp
     let expected = [MOVE_LEFT, RESTART_DOCK, MOVE_RIGHT, RESTART_DOCK];
     let actual = changes_made();
     assert_eq!(actual, expected, "left should still restart the Dock");
+}
+
+#[gpui::test]
+fn a_saved_position_is_still_selected_after_returning(cx: &mut TestAppContext) {
+    // Arrange
+    start_with(SavedSettings {
+        position: POSITION_BOTTOM.to_owned(),
+        auto_hide: AUTO_HIDE_OFF,
+        speed: SPEED_NOT_FAST,
+        delay: DELAY_NOT_SHORT,
+    });
+    let cx = open_settings(cx);
+    click(cx, "position-left");
+    leave_and_return(cx);
+
+    // Act
+    click(cx, "position-left");
+
+    // Assert
+    let expected = [MOVE_LEFT, RESTART_DOCK];
+    let actual = changes_made();
+    assert_eq!(actual, expected, "left should still be selected");
+}
+
+#[gpui::test]
+fn a_failed_refresh_keeps_the_previous_settings(cx: &mut TestAppContext) {
+    // Arrange
+    start_with(SavedSettings {
+        position: POSITION_LEFT.to_owned(),
+        auto_hide: AUTO_HIDE_OFF,
+        speed: SPEED_NOT_FAST,
+        delay: DELAY_NOT_SHORT,
+    });
+    let cx = open_settings(cx);
+    start_with(SavedSettings {
+        position: POSITION_BOTTOM.to_owned(),
+        auto_hide: AUTO_HIDE_ON,
+        speed: SPEED_NOT_FAST,
+        delay: DELAY_NOT_SHORT,
+    });
+    fail_once(LOAD_LATEST);
+    leave_and_return(cx);
+
+    // Act
+    click(cx, "position-left");
+    click(cx, "speed-fast");
+
+    // Assert
+    let expected: [&str; 0] = [];
+    let actual = changes_made();
+    assert_eq!(
+        actual, expected,
+        "left should still be selected, and auto-hide should still be off"
+    );
+}
+
+#[gpui::test]
+fn an_unreadable_position_keeps_the_previous_one(cx: &mut TestAppContext) {
+    // Arrange
+    start_with(SavedSettings {
+        position: POSITION_LEFT.to_owned(),
+        auto_hide: AUTO_HIDE_OFF,
+        speed: SPEED_NOT_FAST,
+        delay: DELAY_NOT_SHORT,
+    });
+    let cx = open_settings(cx);
+    start_with(SavedSettings {
+        position: POSITION_BOTTOM.to_owned(),
+        auto_hide: AUTO_HIDE_ON,
+        speed: SPEED_NOT_FAST,
+        delay: DELAY_NOT_SHORT,
+    });
+    fail_once(READ_POSITION);
+    leave_and_return(cx);
+
+    // Act
+    click(cx, "position-left");
+    click(cx, "speed-fast");
+
+    // Assert
+    let expected = [SAVE_FAST_SPEED, RESTART_DOCK];
+    let actual = changes_made();
+    assert_eq!(
+        actual, expected,
+        "left should still be selected, and auto-hide should have been read as on"
+    );
 }

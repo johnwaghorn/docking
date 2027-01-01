@@ -1120,6 +1120,7 @@ version = "0.2.1"
 dependencies = [
  "gpui",
  "gpui_platform",
+ "objc2-core-foundation",
 ]
 
 [[package]]

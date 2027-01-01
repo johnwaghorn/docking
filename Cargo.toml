@@ -6,6 +6,7 @@ edition = "2024"
 [dependencies]
 gpui = "0.3.0"
 gpui_platform = { version = "0.3.0", features = ["font-kit", "runtime_shaders"] }
+objc2-core-foundation = "0.3.2"
 
 [lints.clippy]
 pedantic = "deny"
