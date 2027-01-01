@@ -15,3 +15,9 @@ pub fn click(cx: &mut VisualTestContext, button: &'static str) {
         cx.run_until_parked();
     }
 }
+
+pub fn leave_and_return(cx: &mut VisualTestContext) {
+    cx.deactivate_window();
+    cx.update(|window, _cx| window.activate_window());
+    cx.run_until_parked();
+}

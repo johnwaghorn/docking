@@ -7,7 +7,7 @@ use super::row::row;
 use super::theme;
 use super::window_size::window_size;
 use crate::dock::{
-    self, CommandError, Position,
+    self, Position, PreferenceError,
     auto_hide::{self, AutoHideSettings},
 };
 use gpui::{Context, Window, div, prelude::*, px, rgb};
@@ -41,6 +41,12 @@ impl SettingsView {
     }
 
     fn refresh(&mut self, window: &mut Window) {
+        if let Err(e) = dock::load_latest() {
+            eprintln!("Couldn't refresh the Dock settings: {e}");
+            self.read_problem = Some(Problem::Unreadable);
+            self.fit_window(window);
+            return;
+        }
         let (auto_hide, read_problem) = read_auto_hide_settings(&self.auto_hide);
         self.auto_hide = auto_hide;
         self.read_problem = read_problem;
@@ -130,7 +136,7 @@ impl SettingsView {
 
     fn restart_if_saved(
         &mut self,
-        saved: Result<(), CommandError>,
+        saved: Result<(), PreferenceError>,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {

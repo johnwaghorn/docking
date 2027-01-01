@@ -1,25 +1,26 @@
-use super::mock_commands::{SavedSettings, changes_made, fail_once, start_with};
-use super::settings_window::{click, open_settings};
+use super::mock_dock::{SavedSettings, changes_made, fail_once, start_with};
+use super::settings_window::{click, leave_and_return, open_settings};
 use gpui::TestAppContext;
 
-const TURN_ON_AUTO_HIDE: &str = "defaults write com.apple.dock autohide -bool true";
-const SAVE_FAST_SPEED: &str = "defaults write com.apple.dock autohide-time-modifier -float 0.15";
-const SAVE_INSTANT_SPEED: &str = "defaults write com.apple.dock autohide-time-modifier -float 0";
-const SAVE_SHORT_DELAY: &str = "defaults write com.apple.dock autohide-delay -float 0.1";
-const SAVE_INSTANT_DELAY: &str = "defaults write com.apple.dock autohide-delay -float 0";
-const RESTART_DOCK: &str = "killall Dock";
+const TURN_ON_AUTO_HIDE: &str = "set autohide to true";
+const SAVE_FAST_SPEED: &str = "set autohide-time-modifier to 0.15";
+const SAVE_INSTANT_SPEED: &str = "set autohide-time-modifier to 0";
+const DELETE_SPEED: &str = "delete autohide-time-modifier";
+const SAVE_SHORT_DELAY: &str = "set autohide-delay to 0.1";
+const SAVE_INSTANT_DELAY: &str = "set autohide-delay to 0";
+const RESTART_DOCK: &str = "restart the Dock";
 
 const POSITION_BOTTOM: &str = "bottom";
-const AUTO_HIDE_OFF: &str = "0";
-const AUTO_HIDE_ON: &str = "1";
-const SPEED_NOT_FAST: &str = "1";
-const DELAY_NOT_SHORT: &str = "5";
+const AUTO_HIDE_OFF: bool = false;
+const AUTO_HIDE_ON: bool = true;
+const SPEED_NOT_FAST: Option<f32> = Some(1.0);
+const DELAY_NOT_SHORT: Option<f32> = Some(5.0);
 
 #[gpui::test]
 fn clicking_speed_or_delay_does_nothing_when_auto_hide_is_off(cx: &mut TestAppContext) {
     // Arrange
     start_with(SavedSettings {
-        position: POSITION_BOTTOM,
+        position: POSITION_BOTTOM.to_owned(),
         auto_hide: AUTO_HIDE_OFF,
         speed: SPEED_NOT_FAST,
         delay: DELAY_NOT_SHORT,
@@ -45,7 +46,7 @@ fn clicking_speed_or_delay_does_nothing_when_auto_hide_is_off(cx: &mut TestAppCo
 fn clicking_fast_twice_saves_and_restarts_once(cx: &mut TestAppContext) {
     // Arrange
     start_with(SavedSettings {
-        position: POSITION_BOTTOM,
+        position: POSITION_BOTTOM.to_owned(),
         auto_hide: AUTO_HIDE_ON,
         speed: SPEED_NOT_FAST,
         delay: DELAY_NOT_SHORT,
@@ -66,7 +67,7 @@ fn clicking_fast_twice_saves_and_restarts_once(cx: &mut TestAppContext) {
 fn clicking_again_after_a_failed_save_retries_it(cx: &mut TestAppContext) {
     // Arrange
     start_with(SavedSettings {
-        position: POSITION_BOTTOM,
+        position: POSITION_BOTTOM.to_owned(),
         auto_hide: AUTO_HIDE_OFF,
         speed: SPEED_NOT_FAST,
         delay: DELAY_NOT_SHORT,
@@ -91,7 +92,7 @@ fn clicking_again_after_a_failed_save_retries_it(cx: &mut TestAppContext) {
 fn instant_speed_and_delay_can_be_set_independently(cx: &mut TestAppContext) {
     // Arrange
     start_with(SavedSettings {
-        position: POSITION_BOTTOM,
+        position: POSITION_BOTTOM.to_owned(),
         auto_hide: AUTO_HIDE_ON,
         speed: SPEED_NOT_FAST,
         delay: DELAY_NOT_SHORT,
@@ -120,10 +121,10 @@ fn instant_speed_and_delay_can_be_set_independently(cx: &mut TestAppContext) {
 fn a_saved_zero_delay_is_instant_not_short(cx: &mut TestAppContext) {
     // Arrange
     start_with(SavedSettings {
-        position: POSITION_BOTTOM,
+        position: POSITION_BOTTOM.to_owned(),
         auto_hide: AUTO_HIDE_ON,
         speed: SPEED_NOT_FAST,
-        delay: "0",
+        delay: Some(0.0),
     });
     let cx = open_settings(cx);
 
@@ -141,10 +142,32 @@ fn a_saved_zero_delay_is_instant_not_short(cx: &mut TestAppContext) {
 }
 
 #[gpui::test]
+fn default_speed_is_still_selected_after_returning(cx: &mut TestAppContext) {
+    // Arrange
+    start_with(SavedSettings {
+        position: POSITION_BOTTOM.to_owned(),
+        auto_hide: AUTO_HIDE_ON,
+        speed: SPEED_NOT_FAST,
+        delay: DELAY_NOT_SHORT,
+    });
+    let cx = open_settings(cx);
+    click(cx, "speed-default");
+    leave_and_return(cx);
+
+    // Act
+    click(cx, "speed-default");
+
+    // Assert
+    let expected = [DELETE_SPEED, RESTART_DOCK];
+    let actual = changes_made();
+    assert_eq!(actual, expected, "default should still be selected");
+}
+
+#[gpui::test]
 fn clicking_fast_again_after_a_failed_restart_only_restarts(cx: &mut TestAppContext) {
     // Arrange
     start_with(SavedSettings {
-        position: POSITION_BOTTOM,
+        position: POSITION_BOTTOM.to_owned(),
         auto_hide: AUTO_HIDE_ON,
         speed: SPEED_NOT_FAST,
         delay: DELAY_NOT_SHORT,
