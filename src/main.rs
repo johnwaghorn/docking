@@ -1,4 +1,4 @@
-use gpui::{App, Bounds, TitlebarOptions, WindowBounds, WindowOptions, prelude::*};
+use gpui::{App, Bounds, QuitMode, TitlebarOptions, WindowBounds, WindowOptions, prelude::*};
 mod dock;
 mod menu;
 mod ui;
@@ -8,12 +8,7 @@ mod tests;
 
 fn main() {
     gpui_platform::application().run(|cx: &mut App| {
-        cx.on_window_closed(|cx, _window_id| {
-            if cx.windows().is_empty() {
-                cx.quit();
-            }
-        })
-        .detach();
+        cx.set_quit_mode(QuitMode::LastWindowClosed);
         menu::set_up(cx);
         let bounds = Bounds::centered(None, ui::window_size(None), cx);
         let options = WindowOptions {
