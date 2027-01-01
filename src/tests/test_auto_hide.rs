@@ -1,5 +1,5 @@
 use super::mock_commands::{SavedSettings, changes_made, fail_once, start_with};
-use super::window_helpers::{click, open_settings};
+use super::settings_window::{click, open_settings};
 use gpui::TestAppContext;
 
 const TURN_ON_AUTO_HIDE: &str = "defaults write com.apple.dock autohide -bool true";
@@ -80,4 +80,26 @@ fn clicking_again_after_a_failed_save_retries_it(cx: &mut TestAppContext) {
         actual, expected,
         "the Dock should only restart after the save that worked"
     );
+}
+
+#[gpui::test]
+fn clicking_fast_again_after_a_failed_restart_only_restarts(cx: &mut TestAppContext) {
+    // Arrange
+    start_with(SavedSettings {
+        position: POSITION_BOTTOM,
+        auto_hide: AUTO_HIDE_ON,
+        speed: SPEED_NOT_FAST,
+        delay: DELAY_NOT_SHORT,
+    });
+    fail_once(RESTART_DOCK);
+    let cx = open_settings(cx);
+
+    // Act
+    click(cx, "speed-fast");
+    click(cx, "speed-fast");
+
+    // Assert
+    let expected = [SAVE_FAST_SPEED, RESTART_DOCK, RESTART_DOCK];
+    let actual = changes_made();
+    assert_eq!(actual, expected, "the second click should only restart");
 }

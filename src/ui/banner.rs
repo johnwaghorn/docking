@@ -13,7 +13,10 @@ pub fn banner(problem: Problem) -> Div {
     let (message, color) = match problem {
         Problem::Unreadable => ("Couldn't read some Dock settings.", theme::ERROR),
         Problem::NotSaved => ("Couldn't save that setting.", theme::ERROR),
-        Problem::NotRestarted => ("Saved, but the Dock didn't restart.", theme::WARNING),
+        Problem::NotRestarted => (
+            "The Dock didn't restart. Click again to retry.",
+            theme::WARNING,
+        ),
     };
 
     let icon = div()

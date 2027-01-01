@@ -17,6 +17,7 @@ pub struct SettingsView {
     auto_hide: AutoHideSettings,
     read_problem: Option<Problem>,
     change_problem: Option<Problem>,
+    needs_restart: bool,
 }
 
 impl SettingsView {
@@ -33,6 +34,7 @@ impl SettingsView {
             auto_hide: AutoHideSettings::default(),
             read_problem: None,
             change_problem: None,
+            needs_restart: false,
         };
         view.refresh(window);
         view
@@ -59,6 +61,7 @@ impl SettingsView {
         cx: &mut Context<Self>,
     ) {
         if self.position == position {
+            self.retry_failed_restart(window, cx);
             return;
         }
         let saved = dock::set_position(position);
@@ -75,6 +78,7 @@ impl SettingsView {
         cx: &mut Context<Self>,
     ) {
         if self.auto_hide.enabled == enabled {
+            self.retry_failed_restart(window, cx);
             return;
         }
         let saved = auto_hide::set_enabled(enabled);
@@ -90,7 +94,11 @@ impl SettingsView {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        if !self.auto_hide.enabled || self.auto_hide.speed == speed {
+        if !self.auto_hide.enabled {
+            return;
+        }
+        if self.auto_hide.speed == speed {
+            self.retry_failed_restart(window, cx);
             return;
         }
         let saved = auto_hide::set_speed(speed);
@@ -106,7 +114,11 @@ impl SettingsView {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        if !self.auto_hide.enabled || self.auto_hide.delay == delay {
+        if !self.auto_hide.enabled {
+            return;
+        }
+        if self.auto_hide.delay == delay {
+            self.retry_failed_restart(window, cx);
             return;
         }
         let saved = auto_hide::set_delay(delay);
@@ -122,17 +134,33 @@ impl SettingsView {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        self.change_problem = if let Err(e) = saved {
+        if let Err(e) = saved {
             eprintln!("Couldn't save the setting: {e}");
-            Some(Problem::NotSaved)
-        } else if let Err(e) = dock::restart_dock() {
-            eprintln!("Saved the setting, but couldn't restart the Dock: {e}");
-            Some(Problem::NotRestarted)
+            self.change_problem = Some(Problem::NotSaved);
         } else {
-            None
-        };
+            self.restart_dock();
+        }
         self.fit_window(window);
         cx.notify();
+    }
+
+    fn retry_failed_restart(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if self.needs_restart {
+            self.restart_dock();
+            self.fit_window(window);
+            cx.notify();
+        }
+    }
+
+    fn restart_dock(&mut self) {
+        if let Err(e) = dock::restart_dock() {
+            eprintln!("Saved the setting, but couldn't restart the Dock: {e}");
+            self.needs_restart = true;
+            self.change_problem = Some(Problem::NotRestarted);
+        } else {
+            self.needs_restart = false;
+            self.change_problem = None;
+        }
     }
 
     fn problem(&self) -> Option<Problem> {
