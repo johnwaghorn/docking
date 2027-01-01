@@ -10,7 +10,7 @@ Built with [gpui](https://www.gpui.rs).
 
 ## Screenshot
 
-Hide the Dock until you need it, and choose how quickly it appears.
+Hide the Dock until you need it, and choose how quickly it appears. With auto-hide enabled, choose **Instant** for Speed to skip the animation, Delay to skip the wait, or both. Choose **Default** to restore macOS timing.
 
 <img src="docs/images/screenshot.png" alt="The Docking window, with settings for visibility, position, speed and delay" width="532">
 
